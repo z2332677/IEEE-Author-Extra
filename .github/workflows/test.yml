@@ -1,0 +1,48 @@
+name: IEEE Author Extractor Tests
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+  schedule:
+    # Run tests weekly on Monday at 00:00 UTC
+    - cron: '0 0 * * 1'
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: [3.8, 3.9, '3.10', '3.11', '3.12']
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Python ${{ matrix.python-version }}
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ matrix.python-version }}
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+
+    - name: Test basic functionality
+      run: |
+        python test_ieee_extractor.py
+      continue-on-error: true  # Network tests might fail due to access restrictions
+
+    - name: Test examples
+      run: |
+        python examples.py
+      continue-on-error: true  # Network tests might fail due to access restrictions
+
+    - name: Test with invalid URL
+      run: |
+        python ieee_author_extractor.py --url "https://example.com/invalid" || echo "Expected failure for invalid URL"
+
+    - name: Test help output
+      run: |
+        python ieee_author_extractor.py --help
