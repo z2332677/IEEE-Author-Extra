@@ -57,6 +57,7 @@ Thumbs.db
 results/
 output/
 
-# Test files
-test_*
-*_test.*
+# Test output files (keep test scripts)
+test_output.json
+batch_extraction_results.json
+test_batch_results.json
